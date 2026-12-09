@@ -17,7 +17,7 @@ class Hook {
   boolean isReeling;
   boolean runFinished;
   float maxDepth;
-
+  
   Hook(float startX, float startScreenY) {
     // constructor
     pos = new PVector(startX, startScreenY);
@@ -28,16 +28,16 @@ class Hook {
     depth = 0;
     effectiveDepth = 0;
     transitionRange = 250;
-    baseDescendSpeed = 2;
+    baseDescendSpeed = 3;
     descendSpeed = baseDescendSpeed;
     transitionSpeed = 5;
     steerSpeed = 3;
-    maxDepth = 1000;
+    maxDepth = 6000;
     isReeling = false;
     runFinished = false;
   }
-
-// steering functionality system
+  
+  // steering functionality system
   void update() {
     if (steerLeft) {
       pos.x = pos.x - steerSpeed;
@@ -67,7 +67,7 @@ class Hook {
       }
     } else {
       depth = depth - currentSpeed;
-      if (descendSpeed < 20) {
+      if (descendSpeed < 7.5) {
         descendSpeed = descendSpeed + 0.25;
       }
       if (depth <= 0) {
@@ -82,11 +82,9 @@ class Hook {
     if (depth <= transitionRange) {
       //depth 0 - transitionRange (0 - 250)
       screenY = map(depth, 0, transitionRange, topScreenY, middleScreenY);
-      
     } else if (depth <= maxDepth - transitionRange) {
       //depth transitionRange - maxDepth-transitionRange (250 - max-250)
       screenY = middleScreenY;
-      
     } else {
       //maxDepth-transitionRange - maxDepth (max-250 - max)
       screenY = map(depth, maxDepth - transitionRange, maxDepth, middleScreenY, bottomScreenY);
@@ -95,12 +93,13 @@ class Hook {
     // effective depth line / constrain(depth, 250, max - 250)
     effectiveDepth = constrain(depth, transitionRange, maxDepth - transitionRange) - transitionRange;
   }
-
+  
   void display() {
-    stroke(0);
-    line(pos.x, 0, pos.x, screenY);
-    noStroke();
-    fill(100);
+    image(hookLineImg, pos.x - hookLineImgWidth/2, -5, hookLineImgWidth, screenY+20); // image, X, Y, W, H
+
+    // hitbox semi transparent for now
+    noFill();
+    stroke(255, 0, 0, 120);
     ellipse(pos.x, screenY, 16, 16);
   }
 }
