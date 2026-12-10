@@ -17,7 +17,7 @@ class Hook {
   boolean isReeling;
   boolean runFinished;
   float maxDepth;
-  
+
   Hook(float startX, float startScreenY) {
     // constructor
     pos = new PVector(startX, startScreenY);
@@ -36,7 +36,7 @@ class Hook {
     isReeling = false;
     runFinished = false;
   }
-  
+
   // steering functionality system
   void update() {
     if (steerLeft) {
@@ -46,7 +46,7 @@ class Hook {
       pos.x = pos.x + steerSpeed;
     }
     pos.x = constrain(pos.x, 0, width);
-    
+
     // hook speed change to offset the moving obstacles which make the hook appear faster
     float currentSpeed;
     if (isReeling == false) {
@@ -58,7 +58,7 @@ class Hook {
     } else {
       currentSpeed = descendSpeed;
     }
-    
+
     // ignore flat speed change when reeling, so ramped reeling speed is prioritized
     if (isReeling == false) {
       depth = depth + currentSpeed;
@@ -77,7 +77,7 @@ class Hook {
         runFinished = true;
       }
     }
-    
+
     // if/else to decide screenY (obstacle/fish Y locations)
     if (depth <= transitionRange) {
       //depth 0 - transitionRange (0 - 250)
@@ -89,11 +89,11 @@ class Hook {
       //maxDepth-transitionRange - maxDepth (max-250 - max)
       screenY = map(depth, maxDepth - transitionRange, maxDepth, middleScreenY, bottomScreenY);
     }
-    
+
     // effective depth line / constrain(depth, 250, max - 250)
     effectiveDepth = constrain(depth, transitionRange, maxDepth - transitionRange) - transitionRange;
   }
-  
+
   void display() {
     image(hookLineImg, pos.x - hookLineImgWidth/2, -5, hookLineImgWidth, screenY+20); // image, X, Y, W, H
 

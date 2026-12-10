@@ -46,12 +46,12 @@ void setup() {
   numberListImg = loadImage("number_list.png");
   obstacleListImg = loadImage("obstacle_list.png");
   bloodSheetImg = loadImage("fish_lost_anim.png");
-  
+
   fishImgs = new ArrayList<PImage>();
   fishImgs.add(loadImage("T1_fish.png"));
   fishImgs.add(loadImage("T2_fish.png"));
   fishImgs.add(loadImage("T3_fish.png"));
-  
+
   // constructor
   hook = new Hook(width/2, 100);
   caughtFish = new ArrayList<Fish>();
@@ -62,23 +62,24 @@ void setup() {
 
 void draw() {
   background(255);
-  
+
   // menu screen \\
   if (gameState.equals("MENU")) {
     image(menuBoatImg, width/2 - menuBoatWidth/2, height/2 - menuBoatHeight/2, menuBoatWidth, menuBoatHeight);
+     image(layerImg, -50, 125, width*1.25, layerTileHeight*1.25);
   }
-  
+
   // minigame screen \\
   else if (gameState.equals("PLAYING")) {
     hook.update();
     drawLayers();
-    
+
     // underwater boat anchored at the surface
     float boatScreenY = hook.middleScreenY + (boatWorldY - hook.effectiveDepth);
     image(underwaterBoatImg, width/2 - underwaterBoatWidth/2 - 40, boatScreenY - underwaterBoatHeight/2 - 175, underwaterBoatWidth, underwaterBoatHeight);
-    
+
     hook.display();
-    
+
     // move fish left/right before checking collisions
     for (Fish f : fishes) {
       f.update();
@@ -90,7 +91,7 @@ void draw() {
     for (Obstacle o : obstacles) {
       o.display();
     }
-    
+
     // update and display blood effects, removing finished ones
     for (BloodEffect b : bloodEffects) {
       b.update();
@@ -103,7 +104,7 @@ void draw() {
         bloodEffects.remove(i);
       }
     }
-    
+
     // go through Fish object(s) currently in the fishes list, calling the current f
     for (Fish f : fishes) {
       // check if fish should be caught and if reeling should begin if not already / isnt lost by detecting the distance
@@ -117,7 +118,7 @@ void draw() {
         }
       }
     }
-    
+
     // go through all Obstacle(s) currently in the obstacles list, calling the current o
     for (Obstacle o : obstacles) {
       // check if reeling phase should begin by detecting the distance
@@ -140,16 +141,16 @@ void draw() {
         o.armed = true;
       }
     }
-    
+
     // meter display (depth converted to meters scale)
     int meterValue = int(hook.depth / 100);
     drawNumber(meterValue, 60, 10);
     image(meterLabelImg, 100, 10, digitWidth, digitHeight);
-    
+
     // coin display
     drawNumber(totalCoins, width - 60, 10);
     image(coinIconImg, width - 130, 10, digitWidth, digitHeight);
-    
+
     if (hook.runFinished) { // play endRun and reset runFinished back to false
       endRun();
       hook.runFinished = false;
@@ -161,10 +162,10 @@ void drawNumber(int number, float x, float y) {
   int d1 = (number / 100) % 10;
   int d2 = (number / 10) % 10;
   int d3 = number % 10;
-  
+
   float totalWidth = digitWidth * 3;
   float startX = x - totalWidth / 2;
-  
+
   drawDigit(d1, startX, y);
   drawDigit(d2, startX + digitWidth, y);
   drawDigit(d3, startX + digitWidth * 2, y);
@@ -178,15 +179,15 @@ void drawDigit(int d, float x, float y) {
   } else {
     cellIndex = d - 1;
   }
-  
+
   float cellWidth = numberListImg.width / 10.0;
   float cellHeight = numberListImg.height;
-  
+
   int left = int(cellIndex * cellWidth);
   int top = 0;
   int right = int((cellIndex + 1) * cellWidth);
   int bottom = int(cellHeight);
-  
+
   image(numberListImg, x, y, digitWidth, digitHeight, left, top, right, bottom);
 }
 
@@ -200,10 +201,10 @@ void drawLayers() {
     } else {
       layerIndex = 2;
     }
-    
+
     float tileWorldY = tile * layerTileHeight - hook.transitionRange;
     float tileScreenY = hook.middleScreenY + (tileWorldY - hook.effectiveDepth);
-    
+
     if (layerIndex == 0) {
       tint(255, 255, 255); // zone1 = default color
     } else if (layerIndex == 1) {
@@ -232,51 +233,51 @@ void startRun() {
   hook.depth = 0;
   hook.isReeling = false;
   hook.descendSpeed = hook.baseDescendSpeed;
-  
+
   caughtFish = new ArrayList<Fish>();
   fishes = new ArrayList<Fish>();
   obstacles = new ArrayList<Obstacle>();
   bloodEffects = new ArrayList<BloodEffect>();
-  
+
   float worldRange = hook.maxDepth - 2 * hook.transitionRange; // now 5500
-  
+
   // zone boundaries, in the same worldY space fish/obstacles use
   float zone1End = 750;
   float zone2End = 4750;
   // zone 3 runs from zone2End to worldRange
-  
+
   int zone1FishCount = 20;
   int zone2FishCount = 40;
   int zone3FishCount = 3;
-  
+
   for (int i = 0; i < zone1FishCount; i++) {
     float fx = random(20, width - 20);
     float fy = random(20, zone1End - 20);
     int fv = 1; // worth 1 coin
     fishes.add(new Fish(fx, fy, fv, 0));
   }
-  
+
   for (int i = 0; i < zone2FishCount; i++) {
     float fx = random(20, width - 20);
     float fy = random(zone1End + 20, zone2End - 20);
     int fv = int(random(10, 21)); // worth between 10-20 coins
     fishes.add(new Fish(fx, fy, fv, 1));
   }
-  
+
   for (int i = 0; i < zone3FishCount; i++) {
     float fx = random(20, width - 20);
     float fy = random(zone2End + 20, worldRange - 20);
     int fv = int(random(30, 71)); // worth between 30-70 coins
     fishes.add(new Fish(fx, fy, fv, 2));
   }
-  
+
   int obstacleCount = 25;
   for (int i = 0; i < obstacleCount; i++) {
     float ox = random(20, width - 20);
     float oy = random(20, worldRange - 20);
     obstacles.add(new Obstacle(ox, oy));
   }
-  
+
   gameState = "PLAYING"; // minigame state
 }
 
@@ -292,7 +293,7 @@ void keyPressed() {
       startRun();
     }
   }
-  
+
   if (key == 'a') {
     hook.steerLeft = true;
   }
