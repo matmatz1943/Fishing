@@ -18,6 +18,7 @@ PImage hookLineImg;
 PImage meterLabelImg;
 PImage coinIconImg;
 PImage layerImg;          // single tile image that il recolor for diff zones with tint()
+PImage numberListImg;     // sprite sheet: digits in order 1,2,3,4,5,6,7,8,9,0
 PImage obstacleListImg;  // sprite sheet w 2 obstacle variants
 
 // customizable sizes
@@ -40,6 +41,7 @@ void setup() {
   meterLabelImg = loadImage("meter.png");
   coinIconImg = loadImage("coin.png");
   layerImg = loadImage("minigame_layer1.png");
+  numberListImg = loadImage("number_list.png");
   obstacleListImg = loadImage("obstacle_list.png");
   
   fishImgs = new ArrayList<PImage>();
@@ -122,16 +124,52 @@ void draw() {
     }
     
     // meter display (depth converted to meters scale)
-    image(meterLabelImg, 25, 10, digitWidth, digitHeight);
+    int meterValue = int(hook.depth / 100);
+    drawNumber(meterValue, 60, 10);
+    image(meterLabelImg, 100, 10, digitWidth, digitHeight);
     
     // coin display
-    image(coinIconImg, width - 50, 10, digitWidth, digitHeight);
+    drawNumber(totalCoins, width - 60, 10);
+    image(coinIconImg, width - 130, 10, digitWidth, digitHeight);
     
     if (hook.runFinished) { // play endRun and reset runFinished back to false
       endRun();
       hook.runFinished = false;
     }
   }
+}
+
+void drawNumber(int number, float x, float y) {
+  int d1 = (number / 100) % 10;
+  int d2 = (number / 10) % 10;
+  int d3 = number % 10;
+  
+  float totalWidth = digitWidth * 3;
+  float startX = x - totalWidth / 2;
+  
+  drawDigit(d1, startX, y);
+  drawDigit(d2, startX + digitWidth, y);
+  drawDigit(d3, startX + digitWidth * 2, y);
+}
+
+// pulls one digit's cell out of png
+void drawDigit(int d, float x, float y) {
+  int cellIndex;
+  if (d == 0) {
+    cellIndex = 9;
+  } else {
+    cellIndex = d - 1;
+  }
+  
+  float cellWidth = numberListImg.width / 10.0;
+  float cellHeight = numberListImg.height;
+  
+  int left = int(cellIndex * cellWidth);
+  int top = 0;
+  int right = int((cellIndex + 1) * cellWidth);
+  int bottom = int(cellHeight);
+  
+  image(numberListImg, x, y, digitWidth, digitHeight, left, top, right, bottom);
 }
 
 void drawLayers() {
