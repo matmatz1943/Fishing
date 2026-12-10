@@ -6,6 +6,7 @@ ArrayList<Fish> fishes;
 ArrayList<Obstacle> obstacles;
 ArrayList<Fish> caughtFish;
 ArrayList<PImage> fishImgs; // T1 T2 and T3
+ArrayList<BloodEffect> bloodEffects;
 
 // other global variable declarations
 String gameState = "MENU";
@@ -20,6 +21,7 @@ PImage coinIconImg;
 PImage layerImg;          // single tile image that il recolor for diff zones with tint()
 PImage numberListImg;     // sprite sheet: digits in order 1,2,3,4,5,6,7,8,9,0
 PImage obstacleListImg;  // sprite sheet w 2 obstacle variants
+PImage bloodSheetImg;    // sprite sheet: 3 frame blood/death animation
 
 // customizable sizes
 float menuBoatWidth = 120;
@@ -43,6 +45,7 @@ void setup() {
   layerImg = loadImage("minigame_layer1.png");
   numberListImg = loadImage("number_list.png");
   obstacleListImg = loadImage("obstacle_list.png");
+  bloodSheetImg = loadImage("fish_lost_anim.png");
   
   fishImgs = new ArrayList<PImage>();
   fishImgs.add(loadImage("T1_fish.png"));
@@ -54,6 +57,7 @@ void setup() {
   caughtFish = new ArrayList<Fish>();
   fishes = new ArrayList<Fish>();
   obstacles = new ArrayList<Obstacle>();
+  bloodEffects = new ArrayList<BloodEffect>();
 }
 
 void draw() {
@@ -87,6 +91,19 @@ void draw() {
       o.display();
     }
     
+    // update and display blood effects, removing finished ones
+    for (BloodEffect b : bloodEffects) {
+      b.update();
+    }
+    for (BloodEffect b : bloodEffects) {
+      b.display();
+    }
+    for (int i = bloodEffects.size() - 1; i >= 0; i--) {
+      if (bloodEffects.get(i).isFinished()) {
+        bloodEffects.remove(i);
+      }
+    }
+    
     // go through Fish object(s) currently in the fishes list, calling the current f
     for (Fish f : fishes) {
       // check if fish should be caught and if reeling should begin if not already / isnt lost by detecting the distance
@@ -112,6 +129,7 @@ void draw() {
               Fish removedFish = caughtFish.remove(caughtFish.size() - 1);
               removedFish.caught = false;
               removedFish.lost = true;
+              bloodEffects.add(new BloodEffect(o.pos.x - 50, o.pos.y - 20));
             }
           } else {
             hook.isReeling = true;
@@ -218,6 +236,7 @@ void startRun() {
   caughtFish = new ArrayList<Fish>();
   fishes = new ArrayList<Fish>();
   obstacles = new ArrayList<Obstacle>();
+  bloodEffects = new ArrayList<BloodEffect>();
   
   float worldRange = hook.maxDepth - 2 * hook.transitionRange; // now 5500
   
